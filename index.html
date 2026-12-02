@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin Panel - Earn Rewards BD</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: linear-gradient(165deg, #030612 0%, #090f28 52%, #1e0e42 100%);
+      --glass: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.14);
+      --cyan: #00d4ff; --blue: #3b82f6; --green: #10b981;
+      --amber: #f59e0b; --rose: #f43f5e; --muted: rgba(226, 232, 240, 0.72);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', sans-serif; color: #f8fafc; background: var(--bg);
+      background-attachment: fixed; min-height: 100vh; display: flex; justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 720px; padding: 14px 14px 50px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--cyan), #8b5cf6); color: #040714; font-weight: 800;
+    }
+    .card {
+      background: var(--glass); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; backdrop-filter: blur(18px); margin-bottom: 14px;
+    }
+    .h1 { font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; }
+    .h2 { font-size: 1.02rem; font-weight: 700; margin-bottom: 10px; color: var(--cyan); }
+    .muted { color: var(--muted); font-size: 0.83rem; line-height: 1.45; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; }
+    @media (min-width: 560px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+    .stat { background: rgba(4,7,20,0.45); border: 1px solid var(--border); border-radius: 14px; padding: 11px; }
+    .stat-v { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px;
+      background: rgba(4,7,20,0.5); padding: 5px; border-radius: 14px; border: 1px solid var(--border);
+    }
+    .tab {
+      padding: 9px 4px; border-radius: 10px; border: none; background: transparent;
+      color: var(--muted); font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: rgba(0,212,255,0.2); color: var(--cyan); }
+    .label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .input, select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(4,7,20,0.68); color: #fff; font-family: inherit; font-size: 0.92rem;
+      outline: none; margin-bottom: 10px;
+    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 11px 14px; font-family: inherit;
+      font-size: 0.9rem; font-weight: 700; color: #fff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-cyan { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #040714; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-amber { background: linear-gradient(135deg, #fbbf24, #ea580c); color: #040714; }
+    .btn-err { background: rgba(244,63,94,0.2); border: 1px solid rgba(244,63,94,0.45); color: #fda4af; }
+    .btn-out { background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
+    .btn-sm { width: auto; padding: 6px 11px; font-size: 0.77rem; border-radius: 10px; }
+    .item {
+      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+    }
+    .item:last-child { border-bottom: none; padding-bottom: 0; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; display: inline-block; }
+    .b-ok { background: rgba(16,185,129,0.2); color: #34d399; }
+    .b-warn { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .b-err { background: rgba(244,63,94,0.2); color: #fb7185; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .loader { position: fixed; inset: 0; background: rgba(4,7,20,0.75); display: none; place-items: center; z-index: 100; }
+    .loader.show { display: grid; }
+    .spin { width: 40px; height: 40px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.15); border-top-color: var(--cyan); animation: r 0.8s linear infinite; }
+    @keyframes r { to { transform: rotate(360deg); } }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-90px);
+      background: #0f172a; border: 1px solid var(--cyan); color: #fff; padding: 10px 16px;
+      border-radius: 12px; font-size: 0.84rem; font-weight: 600; z-index: 120; transition: transform 0.3s;
+      max-width: 92%; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">⚡</div>
+        <div>
+          <div style="font-weight:700; font-size:1.05rem;">Admin Control Panel</div>
+          <div style="font-size:0.7rem; color:var(--cyan); font-weight:700;">EARN REWARDS BD</div>
+        </div>
+      </div>
+      <button id="btnAdminLogout" class="btn btn-err btn-sm hidden" type="button">লগআউট</button>
+    </header>
+
+    <section id="adminLoginCard" class="card" style="max-width:400px; margin:40px auto; text-align:center;">
+      <h1 class="h1">🔐 অ্যাডমিন লগইন</h1>
+      <p class="muted" style="margin-bottom:14px;">অ্যাডমিন প্যানেলে প্রবেশ করতে পাসওয়ার্ড দিন।</p>
+      <form id="adminLoginForm" novalidate>
+        <input id="aPass" class="input" type="password" inputmode="numeric" placeholder="পাসওয়ার্ড দিন" style="text-align:center; font-size:1.1rem; letter-spacing:2px;" required />
+        <button class="btn btn-cyan" type="submit">অ্যাডমিন প্যানেল খুলুন</button>
+      </form>
+    </section>
+
+    <main id="adminMain" class="hidden">
+      <div class="stats">
+        <div class="stat"><div class="muted" style="font-size:0.74rem;">মোট ইউজার</div><div id="stUsers" class="stat-v" style="color:var(--cyan);">0</div></div>
+        <div class="stat"><div class="muted" style="font-size:0.74rem;">চলমান অ্যাড</div><div id="stActiveAds" class="stat-v" style="color:var(--green);">0</div></div>
+        <div class="stat"><div class="muted" style="font-size:0.74rem;">পেন্ডিং পেমেন্ট</div><div id="stPendingW" class="stat-v" style="color:var(--amber);">0</div></div>
+        <div class="stat"><div class="muted" style="font-size:0.74rem;">ক্যাম্পেইন</div><div id="stCamp" class="stat-v">ON</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-pane="pane-ads" type="button">📢 ৫০ অ্যাড</button>
+        <button class="tab" data-pane="pane-withdraw" type="button">💸 পেমেন্ট</button>
+        <button class="tab" data-pane="pane-users" type="button">👥 ইউজার</button>
+        <button class="tab" data-pane="pane-settings" type="button">⚙️ নোটিশ/সেটিং</button>
+      </div>
+
+      <section id="pane-ads" class="pane active">
+        <div class="card">
+          <div class="h2">+ নতুন অ্যাড যোগ / এডিট করুন (১–৫০টি)</div>
+          <form id="addAdForm" novalidate>
+            <div class="grid-2">
+              <div>
+                <label class="label">টাস্ক নম্বর (১ থেকে ৫০+)</label>
+                <input id="adOrder" class="input" type="number" value="1" min="1" max="100" />
+              </div>
+              <div>
+                <label class="label">রিওয়ার্ড ($ USD)</label>
+                <input id="adReward" class="input" type="number" step="0.01" min="0.01" value="0.05" />
+              </div>
+            </div>
+            <label class="label">অ্যাডের শিরোনাম (Title)</label>
+            <input id="adTitle" class="input" type="text" placeholder="যেমন: Watch Sponsored Ad #1" />
+            <div class="grid-2">
+              <div>
+                <label class="label">স্পন্সর নাম</label>
+                <input id="adSponsor" class="input" type="text" value="Sponsored" placeholder="Adsterra / Monetag" />
+              </div>
+              <div>
+                <label class="label">স্ট্যাটাস</label>
+                <select id="adActive">
+                  <option value="true">চালু (Active)</option>
+                  <option value="false">বন্ধ (Paused)</option>
+                </select>
+              </div>
+            </div>
+            <label class="label">অ্যাড লিংক (Direct Link / URL)</label>
+            <input id="adUrl" class="input" type="url" placeholder="https://your-ad-link.com/..." />
+            <label class="label">নির্দেশনা</label>
+            <input id="adInst" class="input" type="text" value="নিচের বাটনে ক্লিক করে অ্যাডটি কমপক্ষে ১০ সেকেন্ড দেখুন, তারপর ভেরিফাই করুন।" />
+            <button class="btn btn-green" type="submit">🚀 অ্যাড সেভ / লাইভ করুন</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div class="h2" style="margin:0;">সকল অ্যাড তালিকা (<span id="adsCount">0</span>)</div>
+            <button id="btnDeleteAllAds" class="btn btn-err btn-sm" type="button">সব অ্যাড ডিলিট</button>
+          </div>
+          <div id="adsList"></div>
+        </div>
+      </section>
+
+      <section id="pane-withdraw" class="pane">
+        <div class="card">
+          <div class="h2">উত্তোলন অনুরোধসমূহ</div>
+          <div id="adminWithdrawList"></div>
+        </div>
+      </section>
+
+      <section id="pane-users" class="pane">
+        <div class="card">
+          <div class="h2">ইউজার ম্যানেজমেন্ট</div>
+          <input id="userSearch" class="input" type="text" placeholder="নাম বা মোবাইল নম্বর দিয়ে খুঁজুন..." />
+          <div id="adminUsersList"></div>
+        </div>
+      </section>
+
+      <section id="pane-settings" class="pane">
+        <div class="card">
+          <div class="h2">📢 অ্যাপ নোটিশ ও সেটিংস পরিবর্তন</div>
+          <form id="settingsForm" novalidate>
+            <label class="label">অফিশিয়াল নোটিশ (হোম পেজে সরাসরি দেখাবে)</label>
+            <textarea id="setNotice" rows="3" placeholder="ইউজারদের জন্য নোটিশ লিখুন..."></textarea>
+
+            <label class="label">ক্যাম্পেইন স্ট্যাটাস (পুরো অ্যাপে অ্যাড চালু/বন্ধ)</label>
+            <select id="setCamp">
+              <option value="true">চালু (ON)</option>
+              <option value="false">বন্ধ (OFF)</option>
+            </select>
+            <div class="grid-2">
+              <div>
+                <label class="label">সর্বনিম্ন উত্তোলন ($ USD)</label>
+                <input id="setMinW" class="input" type="number" step="0.1" min="1" value="90" />
+              </div>
+              <div>
+                <label class="label">প্রয়োজনীয় সফল রেফার</label>
+                <input id="setReqRef" class="input" type="number" min="0" value="20" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="label">রেফার বোনাস (৳ টাকা)</label>
+                <input id="setRefBdt" class="input" type="number" min="0" value="50" />
+              </div>
+              <div>
+                <label class="label">১ ডলার = কত টাকা (BDT)</label>
+                <input id="setRate" class="input" type="number" min="1" value="120" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="label">সর্বোচ্চ দৈনিক অ্যাড লিমিট</label>
+                <input id="setLimit" class="input" type="number" min="1" max="100" value="50" />
+              </div>
+              <div>
+                <label class="label">ডিফল্ট অ্যাড রিওয়ার্ড ($)</label>
+                <input id="setReward" class="input" type="number" step="0.01" min="0.01" value="0.05" />
+              </div>
+            </div>
+            <button class="btn btn-cyan" type="submit">💾 নোটিশ ও সেটিংস সেভ করুন</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="loader" class="loader"><div class="spin"></div></div>
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      initializeFirestore, doc, setDoc, updateDoc, deleteDoc, runTransaction,
+      collection, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const ADMIN_PASSCODE = "89540748";
+    const ADMIN_AUTH_EMAIL = "adminpanel@earnrewardsbd.app";
+    const ADMIN_AUTH_SECRET = "Admin@89540748";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA--i-_Jv7wUFniV6FJsqbk-n4r8NDMb_I",
+      authDomain: "addd-75625.firebaseapp.com",
+      databaseURL: "https://addd-75625-default-rtdb.firebaseio.com",
+      projectId: "addd-75625",
+      storageBucket: "addd-75625.firebasestorage.app",
+      messagingSenderId: "823943996972",
+      appId: "1:823943996972:android:5d9918717447adb25c9389"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const showLoad = (v) => $("loader").classList.toggle("show", v);
+    const tsMs = (ts) => ts?.toMillis ? ts.toMillis() : (ts?.seconds ? ts.seconds * 1000 : 0);
+
+    function toast(msg) {
+      const t = $("toast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(t._id); t._id = setTimeout(() => t.classList.remove("show"), 3500);
+    }
+
+    const st = { tasks: [], withdrawals: [], users: [], settings: {} };
+    let unsubs = [];
+    const clearListeners = () => { unsubs.forEach(f => { try { f(); } catch {} }); unsubs = []; };
+
+    document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      $(btn.dataset.pane).classList.add("active");
+    }));
+
+    async function ensureAdminFirebaseSession() {
+      try { if (auth.authStateReady) await auth.authStateReady(); } catch {}
+      if (auth.currentUser) return;
+      try {
+        await signInWithEmailAndPassword(auth, ADMIN_AUTH_EMAIL, ADMIN_AUTH_SECRET);
+      } catch (err) {
+        if (["auth/user-not-found", "auth/invalid-credential"].includes(err?.code)) {
+          try { await createUserWithEmailAndPassword(auth, ADMIN_AUTH_EMAIL, ADMIN_AUTH_SECRET); } catch {}
+        }
+      }
+    }
+
+    async function unlockAdminPanel() {
+      $("adminLoginCard").classList.add("hidden");
+      $("adminMain").classList.remove("hidden");
+      $("btnAdminLogout").classList.remove("hidden");
+      showLoad(true);
+      await ensureAdminFirebaseSession();
+      startListeners();
+      showLoad(false);
+    }
+
+    $("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if ($("aPass").value.trim() !== ADMIN_PASSCODE) return toast("ভুল পাসওয়ার্ড!");
+      try { sessionStorage.setItem("er_admin_ok", "1"); } catch {}
+      $("aPass").value = "";
+      await unlockAdminPanel();
+      toast("অ্যাডমিন প্যানেল আনলক হয়েছে!");
+    });
+
+    $("btnAdminLogout").addEventListener("click", async () => {
+      clearListeners();
+      try { sessionStorage.removeItem("er_admin_ok"); } catch {}
+      try { await signOut(auth); } catch {}
+      $("adminMain").classList.add("hidden");
+      $("btnAdminLogout").classList.add("hidden");
+      $("adminLoginCard").classList.remove("hidden");
+    });
+
+    function startListeners() {
+      clearListeners();
+      unsubs.push(onSnapshot(collection(db, "tasks"), s => {
+        st.tasks = s.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (Number(a.order || 999) - Number(b.order || 999)) || (tsMs(b.createdAt) - tsMs(a.createdAt)));
+        renderAds();
+      }));
+      unsubs.push(onSnapshot(collection(db, "withdrawals"), s => {
+        st.withdrawals = s.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.status === "pending" && b.status !== "pending" ? -1 : b.status === "pending" && a.status !== "pending" ? 1 : tsMs(b.createdAt) - tsMs(a.createdAt)));
+        renderWithdrawals();
+      }));
+      unsubs.push(onSnapshot(collection(db, "users"), s => {
+        st.users = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
+        renderUsers();
+      }));
+      unsubs.push(onSnapshot(doc(db, "settings", "app"), s => {
+        if (s.exists()) { st.settings = s.data(); fillSettings(); }
+      }));
+    }
+
+    function updateStats() {
+      $("stUsers").textContent = st.users.length;
+      $("stActiveAds").textContent = st.tasks.filter(t => t.active !== false && t.isActive !== false).length;
+      $("stPendingW").textContent = st.withdrawals.filter(w => w.status === "pending").length;
+      const campOn = st.settings.campaignActive !== false;
+      $("stCamp").textContent = campOn ? "ON" : "OFF";
+      $("stCamp").style.color = campOn ? "var(--green)" : "var(--rose)";
+    }
+
+    function fillSettings() {
+      const s = st.settings;
+      $("setCamp").value = s.campaignActive === false ? "false" : "true";
+      $("setMinW").value = s.minWithdrawalUsd ?? 90;
+      $("setReqRef").value = s.requiredReferrals ?? 20;
+      $("setRefBdt").value = s.referralBonusBdt ?? 50;
+      $("setLimit").value = s.dailyTaskLimit ?? 50;
+      $("setReward").value = s.defaultRewardUsd ?? 0.05;
+      $("setRate").value = s.usdToBdtRate ?? 120;
+      $("setNotice").value = s.noticeMessage ?? "প্রতিটি অ্যাড সঠিকভাবে দেখলে ২৪ ঘণ্টায় একবার ব্যালেন্স যোগ হবে। রেফার করতে হবে এবং $90 ব্যালেন্স হওয়ার পরই উইথড্রয়াল হবে।";
+      updateStats();
+    }
+
+    function renderAds() {
+      updateStats();
+      $("adsCount").textContent = st.tasks.length;
+      if (!st.tasks.length) {
+        $("adsList").innerHTML = `<div class="muted">কোনো অ্যাড যোগ করা হয়নি (অ্যাপে এখন "আজকে অ্যাড নেই" দেখাবে)। উপর থেকে অ্যাড যোগ করুন।</div>`;
+        return;
+      }
+
+      $("adsList").innerHTML = st.tasks.map(t => {
+        const on = t.active !== false && t.isActive !== false;
+        return `
+          <div class="item">
+            <div style="flex:1; min-width:200px;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <strong>#${Number(t.order || 1)} ${esc(t.title)}</strong>
+                <span class="badge ${on ? "b-ok" : "b-err"}">${on ? "Active" : "Paused"}</span>
+                <span class="badge b-warn">$${Number(t.rewardUsd || 0).toFixed(2)}</span>
+              </div>
+              <div class="muted" style="font-size:0.75rem; word-break:break-all; margin-top:3px;">
+                ${esc(t.sponsorName || "Sponsored")} • ${esc(t.url || t.targetUrl || "")}
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-out btn-sm edit-ad" data-id="${esc(t.id)}" type="button">এডিট</button>
+              <button class="btn ${on ? "btn-amber" : "btn-green"} btn-sm toggle-ad" data-id="${esc(t.id)}" data-on="${on}" type="button">${on ? "বন্ধ" : "চালু"}</button>
+              <button class="btn btn-err btn-sm del-ad" data-id="${esc(t.id)}" type="button">ডিলিট</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      document.querySelectorAll(".edit-ad").forEach(b => b.addEventListener("click", () => {
+        const t = st.tasks.find(x => x.id === b.dataset.id);
+        if (!t) return;
+        $("adOrder").value = Number(t.order || 1);
+        $("adTitle").value = t.title || "";
+        $("adSponsor").value = t.sponsorName || "Sponsored";
+        $("adUrl").value = t.url || t.targetUrl || "";
+        $("adReward").value = t.rewardUsd ?? 0.05;
+        $("adActive").value = (t.active !== false && t.isActive !== false) ? "true" : "false";
+        $("adInst").value = t.instructions || "";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        toast(`#${t.order} এডিটের জন্য লোড হয়েছে।`);
+      }));
+
+      document.querySelectorAll(".toggle-ad").forEach(b => b.addEventListener("click", async () => {
+        const next = b.dataset.on !== "true";
+        showLoad(true);
+        try {
+          await updateDoc(doc(db, "tasks", b.dataset.id), { active: next, isActive: next });
+          toast(next ? "অ্যাড চালু হয়েছে!" : "অ্যাড বন্ধ হয়েছে!");
+        } catch (err) { toast(err?.message || "ব্যর্থ।"); } finally { showLoad(false); }
+      }));
+
+      document.querySelectorAll(".del-ad").forEach(b => b.addEventListener("click", async () => {
+        if (!confirm("ডিলিট করতে চান?")) return;
+        showLoad(true);
+        try { await deleteDoc(doc(db, "tasks", b.dataset.id)); toast("ডিলিট হয়েছে।"); }
+        catch (err) { toast(err?.message || "ব্যর্থ।"); } finally { showLoad(false); }
+      }));
+    }
+
+    $("btnDeleteAllAds").addEventListener("click", async () => {
+      if (!st.tasks.length || !confirm("সবগুলো অ্যাড ডিলিট করতে চান?")) return;
+      showLoad(true);
+      try {
+        for (const t of st.tasks) await deleteDoc(doc(db, "tasks", t.id));
+        toast("সব অ্যাড ডিলিট হয়েছে।");
+      } catch (err) { toast(err?.message || "ব্যর্থ।"); } finally { showLoad(false); }
+    });
+
+    $("addAdForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const order = Math.max(1, Number($("adOrder").value || 1));
+      const title = $("adTitle").value.trim() || `অ্যাড টাস্ক #${order}`;
+      const sponsorName = $("adSponsor").value.trim() || `Sponsored #${order}`;
+      const url = $("adUrl").value.trim();
+      const rewardUsd = Number($("adReward").value);
+      const active = $("adActive").value === "true";
+      const instructions = $("adInst").value.trim();
+
+      if (!/^https?:\/\/.+/i.test(url)) return toast("সঠিক http:// বা https:// অ্যাড লিংক দিন।");
+      if (!Number.isFinite(rewardUsd) || rewardUsd <= 0) return toast("সঠিক রিওয়ার্ড দিন।");
+
+      showLoad(true);
+      try {
+        await setDoc(doc(db, "tasks", `ad_${order}`), {
+          title, sponsorName, url, targetUrl: url, rewardUsd, order,
+          active, isActive: active, instructions, createdAt: serverTimestamp()
+        }, { merge: true });
+        $("adUrl").value = ""; $("adOrder").value = order + 1; $("adTitle").value = "";
+        toast(`টাস্ক #${order} লাইভ সেভ হয়েছে!`);
+      } catch (err) { toast(err?.message || "সেভ করা যায়নি।"); } finally { showLoad(false); }
+    });
+
+    function renderWithdrawals() {
+      updateStats();
+      if (!st.withdrawals.length) { $("adminWithdrawList").innerHTML = `<div class="muted">কোনো উত্তোলন অনুরোধ নেই।</div>`; return; }
+
+      $("adminWithdrawList").innerHTML = st.withdrawals.map(w => `
+        <div class="item">
+          <div>
+            <strong>${esc(w.displayName || "User")} — ${esc(w.method)} (${esc(w.accountNumber)})</strong>
+            <div style="font-size:0.84rem; color:var(--cyan); font-weight:700;">$${Number(w.amountUsd || 0).toFixed(2)} (৳${Number(w.amountBdt || 0).toFixed(2)})</div>
+            <div class="muted" style="font-size:0.74rem;">ফোন: ${esc(w.phoneNumber || "-")} • ${w.createdAt ? new Date(tsMs(w.createdAt)).toLocaleString("en-BD") : ""}</div>
+          </div>
+          <div class="actions">
+            ${w.status === "pending"
+              ? `<button class="btn btn-green btn-sm w-act" data-id="${esc(w.id)}" data-act="approved" type="button">Approve</button>
+                 <button class="btn btn-err btn-sm w-act" data-id="${esc(w.id)}" data-act="rejected" type="button">Reject</button>`
+              : `<span class="badge ${w.status === "approved" || w.status === "paid" ? "b-ok" : "b-err"}">${esc(w.status)}</span>`}
+          </div>
+        </div>`).join("");
+
+      document.querySelectorAll(".w-act").forEach(b => b.addEventListener("click", async () => {
+        const w = st.withdrawals.find(x => x.id === b.dataset.id), act = b.dataset.act;
+        if (!w || !confirm(`আপনি কি নিশ্চিত এটি ${act} করতে চান?`)) return;
+        showLoad(true);
+        try {
+          await runTransaction(db, async (tx) => {
+            const wRef = doc(db, "withdrawals", w.id), wSnap = await tx.get(wRef);
+            if (!wSnap.exists() || wSnap.data().status !== "pending") throw new Error("ইতিমধ্যেই প্রসেস হয়েছে।");
+            const uRef = doc(db, "users", w.uid), uSnap = await tx.get(uRef), amt = Number(w.amountUsd || 0);
+            tx.update(wRef, { status: act, processedAt: serverTimestamp() });
+            if (uSnap.exists()) {
+              const u = uSnap.data(), nextPend = Math.max(0, Number((Number(u.pendingBalanceUsd || 0) - amt).toFixed(4)));
+              if (act === "approved") tx.update(uRef, { pendingBalanceUsd: nextPend, totalWithdrawnUsd: Number((Number(u.totalWithdrawnUsd || 0) + amt).toFixed(4)) });
+              else tx.update(uRef, { pendingBalanceUsd: nextPend, availableBalanceUsd: Number((Number(u.availableBalanceUsd || 0) + amt).toFixed(4)) });
+            }
+          });
+          toast(act === "approved" ? "Approve হয়েছে!" : "Reject করে রিফান্ড দেওয়া হয়েছে!");
+        } catch (err) { toast(err?.message || "ব্যর্থ।"); } finally { showLoad(false); }
+      }));
+    }
+
+    function renderUsers() {
+      updateStats();
+      const q = $("userSearch").value.trim().toLowerCase();
+      const list = st.users.filter(u => !q || (u.displayName || "").toLowerCase().includes(q) || (u.phoneNumber || "").toLowerCase().includes(q));
+      if (!list.length) { $("adminUsersList").innerHTML = `<div class="muted">কোনো ইউজার পাওয়া যায়নি।</div>`; return; }
+
+      $("adminUsersList").innerHTML = list.map(u => `
+        <div class="item">
+          <div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong>${esc(u.displayName || "Member")}</strong>
+              <span class="badge ${u.isSuspended ? "b-err" : "b-ok"}">${u.isSuspended ? "Suspended" : "Active"}</span>
+            </div>
+            <div class="muted" style="font-size:0.78rem;">${esc(u.phoneNumber || "-")} • ব্যালেন্স: $${Number(u.availableBalanceUsd || 0).toFixed(2)} • সফল রেফার: ${Number(u.validReferralsCount || 0)} • টানা কাজ: ${Number(u.consecutiveWorkDays || 0)} দিন</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-out btn-sm add-bal" data-id="${esc(u.id)}" type="button">+$ বোনাস</button>
+            <button class="btn ${u.isSuspended ? "btn-green" : "btn-err"} btn-sm tog-sus" data-id="${esc(u.id)}" data-sus="${!!u.isSuspended}" type="button">${u.isSuspended ? "Unblock" : "Suspend"}</button>
+          </div>
+        </div>`).join("");
+
+      document.querySelectorAll(".tog-sus").forEach(b => b.addEventListener("click", async () => {
+        const next = b.dataset.sus !== "true";
+        showLoad(true);
+        try { await updateDoc(doc(db, "users", b.dataset.id), { isSuspended: next }); toast("আপডেট হয়েছে।"); }
+        catch (err) { toast(err?.message || "ব্যর্থ।"); } finally { showLoad(false); }
+      }));
+
+      document.querySelectorAll(".add-bal").forEach(b => b.addEventListener("click", async () => {
+        const amtStr = prompt("কত ডলার ($) যোগ করবেন? (কমাতে মাইনাস দিন)");
+        const amt = Number(amtStr);
+        if (!amtStr || !Number.isFinite(amt) || amt === 0) return;
+        showLoad(true);
+        try {
+          await runTransaction(db, async (tx) => {
+            const ref = doc(db, "users", b.dataset.id), snap = await tx.get(ref);
+            if (!snap.exists()) throw new Error("ইউজার নেই।");
+            tx.update(ref, { availableBalanceUsd: Math.max(0, Number((Number(snap.data().availableBalanceUsd || 0) + amt).toFixed(4))) });
+          });
+          toast("ব্যালেন্স আপডেট হয়েছে!");
+        } catch (err) { toast(err?.message || "ব্যর্থ।"); } finally { showLoad(false); }
+      }));
+    }
+
+    $("userSearch").addEventListener("input", renderUsers);
+
+    $("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        campaignActive: $("setCamp").value === "true",
+        dailyTaskLimit: Math.max(1, Number($("setLimit").value || 50)),
+        minWithdrawalUsd: Math.max(1, Number($("setMinW").value || 90)),
+        requiredReferrals: Math.max(0, Number($("setReqRef").value || 20)),
+        referralBonusBdt: Math.max(0, Number($("setRefBdt").value || 50)),
+        defaultRewardUsd: Math.max(0.01, Number($("setReward").value || 0.05)),
+        usdToBdtRate: Math.max(1, Number($("setRate").value || 120)),
+        noticeMessage: $("setNotice").value.trim(),
+        updatedAt: serverTimestamp()
+      };
+      showLoad(true);
+      try {
+        await setDoc(doc(db, "settings", "app"), payload, { merge: true });
+        await setDoc(doc(db, "settings", "global"), payload, { merge: true });
+        toast("নোটিশ ও সেটিংস সেভ হয়েছে!");
+      } catch (err) { toast(err?.message || "ব্যর্থ।"); } finally { showLoad(false); }
+    });
+
+    try { if (sessionStorage.getItem("er_admin_ok") === "1") unlockAdminPanel(); } catch {}
+  </script>
+</body>
+</html>
